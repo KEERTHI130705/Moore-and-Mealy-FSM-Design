@@ -13,7 +13,7 @@ Both are driven by the same testbench and checked cycle by cycle against a refer
 - Active-high synchronous reset
 - Simple coding style: one block for the present state, one for the next state, and an `assign` for the output
 - Testbench that sends a 13-bit stream to both FSMs and prints the outputs
-- Waveform dump (`fsm.vcd`) for GTKWave or the Vivado waveform viewer
+- Waveforms can be viewed in the Vivado simulator
 
 ## Project structure
 
@@ -24,7 +24,6 @@ Moore-and-Mealy-FSM-Design/
 │   └── mealy_seq_detector.v    # Mealy FSM (4 states)
 ├── tb/
 │   └── tb_fsm.v                # testbench for both FSMs
-├── Makefile                    # make sim / make wave / make clean
 ├── .gitignore
 └── README.md
 ```
@@ -85,39 +84,19 @@ stateDiagram-v2
 | S3 | `101` | yes | yes (output = 1 when `din = 1`) |
 | S4 | `1011` | yes (output = 1) | not needed |
 
-## How to run
+## How to run (Vivado)
 
-### Icarus Verilog (command line)
-
-```bash
-make sim      # compile and run the testbench
-make wave     # open fsm.vcd in GTKWave
-```
-
-Or without `make`:
-
-```bash
-iverilog -g2005 -o fsm.vvp rtl/moore_seq_detector.v rtl/mealy_seq_detector.v tb/tb_fsm.v
-vvp fsm.vvp
-```
-
-### Vivado (xsim)
-
-1. Create a new RTL project and add `rtl/*.v` as design sources.
-2. Add `tb/tb_fsm.v` as a simulation source and set `tb_fsm` as the top module.
-3. Run Behavioral Simulation and add `clk`, `rst`, `din`, `u_mealy/detected`, `u_moore/detected` to the waveform window.
-
-Or from the command line:
-
-```bash
-xvlog rtl/moore_seq_detector.v rtl/mealy_seq_detector.v tb/tb_fsm.v
-xelab tb_fsm -s fsm_sim
-xsim fsm_sim -runall
-```
+1. Open Vivado and click **Create Project**. Choose **RTL Project** and tick *Do not specify sources at this time*. Pick any part (for example `xc7a35tcpg236-1`) and finish.
+2. Click **Add Sources** in the Flow Navigator, choose **Add or create design sources**, and add `rtl/moore_seq_detector.v` and `rtl/mealy_seq_detector.v`.
+3. Click **Add Sources** again, choose **Add or create simulation sources**, and add `tb/tb_fsm.v`.
+4. In the Sources window, open the **Simulation Sources** group and check that `tb_fsm` is the top module (right-click it and choose *Set as Top* if needed).
+5. Click **Run Simulation** > **Run Behavioral Simulation**.
+6. The waveform window opens. Add `clk`, `rst`, `din`, `mealy/detected` and `moore/detected` if they are not already shown, then click **Run All** or the **Restart** and **Run for 200 ns** buttons.
+7. Open the **Tcl Console** at the bottom to read the printed lines (`din = ... mealy = ... moore = ...`).
 
 ## Simulation result
 
-Input stream sent by the testbench: `1011011001011`. It contains three matches, and the first two overlap. Output from Icarus Verilog:
+Input stream sent by the testbench: `1011011001011`. It contains three matches, and the first two overlap. Output printed in the Vivado Tcl Console:
 
 | Bit no. | din | Mealy output | Moore output |
 |---|---|---|---|
@@ -149,7 +128,7 @@ The Mealy output goes high in the same clock as the last `1` of the pattern. The
 
 ## Tools
 
-Verilog HDL, Icarus Verilog (simulation), GTKWave (waveforms), Vivado (optional).
+Verilog HDL, Xilinx Vivado (simulation and waveforms).
 
 ## Author
 
